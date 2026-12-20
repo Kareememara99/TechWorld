@@ -944,6 +944,8 @@ def admin_restock_variant():
         flash("Could not update stock. No partial stock update was committed.", "error")
     finally:
         close_db(cursor, connection)
+    if request.form.get("return_to") == "catalog":
+        return redirect(url_for("admin_catalog", q=request.form.get("q", ""), stock=request.form.get("stock", "all")))
     return redirect(url_for("admin_dashboard"))
 
 
