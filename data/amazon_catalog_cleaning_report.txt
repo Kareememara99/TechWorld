@@ -1,0 +1,11 @@
+Source rows: 2789
+Unique parent ASINs: 1600
+Rows with valid price: 2189
+Rows excluded due to missing/invalid price: 600
+Clean variant rows exported: 2189
+Product families exported: 1553
+Distinct brands: 104
+Categories: Desktops, Laptops, Monitors, Smartphones, Styli, TVs, Tablets, Wearables
+Rows with missing essential values after cleaning: 0
+Initial stock: 0 for new variants (Amazon availability is not TechWorld inventory). Existing SKU stock is preserved.
+Prices: price_after_discount, falling back to original_price only when sale price is missing.

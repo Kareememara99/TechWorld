@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechWorld | Electronics Store</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<style>
+.promo-ticker{overflow:hidden}.promo-track{display:flex;width:max-content;animation:twTickerLoop 32s linear infinite;will-change:transform}.promo-group{display:flex;flex:0 0 auto;align-items:center}.promo-group>a{flex:0 0 auto;margin-right:34px}.promo-ticker:hover .promo-track{animation-play-state:paused}@keyframes twTickerLoop{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.promo-track{animation:none}}
+</style></head>
+
+<body>
+
+    <header class="navbar">
+        {% if current_user %}<a href="{{ url_for('account_profile') }}" class="account-shortcut">My Account</a>{% endif %}
+        <a href="{{ url_for('index') }}" class="logo" aria-label="TechWorld Home">Tech<span>World</span></a>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search for products..." aria-label="Search for products" data-i18n-placeholder="searchPlaceholder">
+            <button id="searchBtn" data-i18n="searchButton">Search</button>
+        </div>
+        <div class="nav-actions">
+            <button type="button" id="themeToggle" class="nav-button" aria-label="Toggle color theme">Light Mode</button>
+            <a href="{{ url_for('wishlist_page') }}" class="nav-button nav-icon-link">♡ <span data-i18n="wishlist">Wishlist</span> <span id="wishlistCount" class="nav-count">0</span></a>
+            <a href="{{ url_for('compare_page') }}" class="nav-button nav-icon-link">⇄ <span data-i18n="compare">Compare</span> <span id="compareCount" class="nav-count">0</span></a>
+            <a href="{{ url_for('cart') }}" class="cart-button" data-i18n="cart">Cart</a>
+            <button type="button" id="languageToggle" class="nav-button language-toggle" aria-label="Switch language">AR</button>
+            {% if current_user %}
+                {% if current_role == 'admin' %}<a href="{{ url_for('admin_dashboard') }}" class="nav-button">Dashboard</a>{% else %}<a href="{{ url_for('my_orders') }}" class="nav-button">My Orders</a>{% endif %}
+                <a href="{{ url_for('logout') }}" class="nav-button" data-i18n="logout">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="nav-button compact-nav-button" data-i18n="login">Login</a>
+            {% endif %}
+        </div>
+    </header>
+    {% if page_mode|default('home') == 'home' %}
+    <div class="promo-ticker" aria-label="TechWorld quick links">
+        <div class="promo-track">
+            <div class="promo-group">
+                <a href="{{ url_for('special_deals') }}" data-i18n="tickerDeals">⚡ Special Deals</a>
+                <a href="{{ url_for('smartphones_page') }}" data-i18n="tickerPhones">📱 Latest Smartphones</a>
+                <a href="{{ url_for('support_page') }}" data-i18n="tickerSupport">💬 Support WhatsApp</a>
+                <a href="{{ url_for('products_page') }}" data-i18n="tickerNew">✨ Discover New Arrivals</a>
+                <a href="{{ url_for('track_order') }}" data-i18n="trackOrderTicker">📦 Track Your Order</a>
+            </div>
+            <div class="promo-group" aria-hidden="true">
+                <a href="{{ url_for('special_deals') }}" data-i18n="tickerDeals">⚡ Special Deals</a>
+                <a href="{{ url_for('smartphones_page') }}" data-i18n="tickerPhones">📱 Latest Smartphones</a>
+                <a href="{{ url_for('support_page') }}" data-i18n="tickerSupport">💬 Support WhatsApp</a>
+                <a href="{{ url_for('products_page') }}" data-i18n="tickerNew">✨ Discover New Arrivals</a>
+                <a href="{{ url_for('track_order') }}" data-i18n="trackOrderTicker">📦 Track Your Order</a>
+            </div>
+        </div>
+    </div>
+
+    {% if new_customer_offer %}<div class="first-order-offer" role="status"><div class="first-order-offer-track"><div class="first-order-offer-group"><span>🎉 Welcome to TechWorld — use <strong>NEW10</strong> for 10% OFF your first order</span></div><div class="first-order-offer-group" aria-hidden="true"><span>🎉 Welcome to TechWorld — use <strong>NEW10</strong> for 10% OFF your first order</span></div></div></div>{% endif %}
+    {% endif %}
+
+    <main class="container" data-page="{{ page_mode|default('home') }}" data-authenticated="{{ 'true' if is_authenticated else 'false' }}" data-user-id="{{ session.get('user_id', '') }}">
+
+        {% if page_mode|default('home') == 'home' %}
+        <section class="hero">
+            <div>
+                <p class="hero-tag" data-i18n="welcome">WELCOME TO TECHWORLD</p>
+                <h1 data-i18n="heroTitle">Discover the Latest Technology</h1>
+                <p data-i18n="heroText">Very great ideas start with the right technology.</p>
+                <div class="hero-actions">
+                    <a href="{{ url_for('products_page') }}" class="hero-btn" data-i18n="explore">Explore Products</a>
+                    <a class="hero-whatsapp" href="https://wa.me/201019548487?text=Hello%20TechWorld%2C%20I%20have%20a%20question." target="_blank" rel="noopener noreferrer" data-i18n="chatWhatsapp">Chat with us on WhatsApp</a>
+                </div>
+            </div>
+        </section>
+        <section class="home-discovery" aria-label="Explore TechWorld">
+            <div class="discovery-heading"><div><p class="eyebrow" data-i18n="discover">DISCOVER TECHWORLD</p><h2 data-i18n="findYourNext">Find Your Next Favorite</h2></div></div>
+            <div class="home-feature-section">
+                <a class="feature-tile deals-tile" href="{{ url_for('special_deals') }}"><span>⚡</span><div><h2 data-i18n="hotDeals">Hot Deals</h2><p data-i18n="hotDealsText">Limited-time offers worth a look</p></div><b data-i18n="exploreDeals">Explore deals →</b></a>
+                <a class="feature-tile rated-tile" href="{{ url_for('top_rated_page') }}"><span>★</span><div><h2 data-i18n="topRated">Top Rated</h2><p data-i18n="topRatedText">Customer favorites and highly rated products</p></div><b data-i18n="viewTopRated">View top rated →</b></a>
+                <a class="feature-tile wishlist-tile" href="{{ url_for('wishlist_page') }}"><span>♡</span><div><h2 data-i18n="wishlist">Wishlist</h2><p data-i18n="wishlistText">Keep your favorite products in one place</p></div><b data-i18n="viewWishlist">View Wishlist →</b></a>
+                <a class="feature-tile compare-tile" href="{{ url_for('compare_page') }}"><span>⇄</span><div><h2 data-i18n="compareProducts">Compare Products</h2><p data-i18n="compareText">Compare your shortlisted devices</p></div><b data-i18n="startCompare">Start comparing →</b></a>
+            </div>
+        </section>
+        <section class="products-section home-products-section">
+            <div class="section-heading"><div><p class="eyebrow" data-i18n="pickedForYou">PICKED FOR YOU</p><h2 data-i18n="featuredProducts">Featured Products</h2></div></div>
+            <div class="products-grid" id="productsGrid"><p>Loading products...</p></div>
+            <div class="home-browse-cta"><a href="{{ url_for('products_page') }}" class="hero-btn" data-i18n="viewAllProducts">Browse / View All Products</a></div>
+        </section>
+        {% endif %}
+
+        {% if page_mode|default('home') != 'home' %}
+        <section class="products-section catalog-page" id="products">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">TECHWORLD COLLECTION</p>
+                    <h2 id="catalogTitle">{{ page_title|default('Our Products') }}</h2>
+                </div>
+            </div>
+            <div class="catalog-filter-bar">
+                <div class="category-filter" id="categoryFilter"></div>
+                <div class="filter-row">
+                    <div class="filter-side filter-left">
+                        <label>Max price <input id="maxPriceFilter" type="number" min="0" step="1" placeholder="Any price"></label>
+                    </div>
+                    <div class="filter-center">
+                        <label>Brand <select id="brandFilter"><option value="all">All brands</option></select></label>
+                        <label>Availability <select id="stockFilter"><option value="all">All products</option><option value="in">In stock</option><option value="low">Low in stock</option><option value="out">Out of stock</option></select></label>
+                    </div>
+                    <div class="filter-side filter-right">
+                        <label class="sort-filter-label">Sort by
+                            <select id="sortSelect">
+                                <option value="default" data-i18n="defaultSorting">Default Sorting</option>
+                                <option value="low" data-i18n="priceLow">Price: Low to High</option>
+                                <option value="high" data-i18n="priceHigh">Price: High to Low</option>
+                                <option value="rating" data-i18n="topRated">Top Rated</option>
+                            </select>
+                        </label>
+                        <button type="button" id="clearFilters" class="nav-button">Clear filters</button>
+                    </div>
+                </div>
+            </div>
+            <p id="resultsCount"></p>
+            <div class="products-grid" id="productsGrid"><p>Loading products...</p></div>
+            <div class="pagination-controls" id="paginationControls" aria-label="Product pages">
+                <button type="button" id="prevPage" disabled>Previous</button>
+                <span id="pageIndicator">Page 1</span>
+                <button type="button" id="nextPage">Next Page</button>
+            </div>
+        </section>
+        {% endif %}
+
+
+    </main>
+
+    {% include "_footer.html" %}
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script>
+    (() => {
+      const setupOfferLoop = () => {
+        const track = document.querySelector('.first-order-offer-track');
+        if (!track) return;
+        const groups = [...track.querySelectorAll('.first-order-offer-group')];
+        if (groups.length !== 2) return;
+        const seed = groups[0].querySelector('span');
+        if (!seed) return;
+        const html = seed.innerHTML;
+        groups.forEach(group => {
+          group.innerHTML = '';
+          let guard = 0;
+          do {
+            const item = document.createElement('span');
+            item.innerHTML = html;
+            group.appendChild(item);
+            guard++;
+          } while (group.scrollWidth < window.innerWidth * 1.15 && guard < 12);
+        });
+        const width = groups[0].scrollWidth;
+        track.style.setProperty('--offer-duration', Math.max(14, width / 65) + 's');
+      };
+      window.addEventListener('load', setupOfferLoop);
+      window.addEventListener('resize', setupOfferLoop);
+      window.addEventListener('techworld-language-changed', setupOfferLoop);
+    })();
+    </script>
+</body>
+</html>

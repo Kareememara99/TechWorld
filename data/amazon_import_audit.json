@@ -1,0 +1,26 @@
+{
+  "source_rows": 2789,
+  "source_parent_products": 1600,
+  "priced_variant_rows": 2189,
+  "products_with_at_least_one_priced_variant": 1553,
+  "groups_without_any_priced_variant": 47,
+  "rows_removed_missing_or_invalid_price": 600,
+  "image_urls_in_import": 2189,
+  "missing_images_in_import": 0,
+  "missing_color": 459,
+  "missing_storage": 902,
+  "missing_ram": 1183,
+  "categories": {
+    "Smartphones": 527,
+    "Wearables": 473,
+    "Laptops": 347,
+    "Tablets": 268,
+    "Monitors": 247,
+    "TVs": 220,
+    "Stylus Pens": 86,
+    "Desktops": 21
+  },
+  "brands": 106,
+  "unique_asins": 2189,
+  "duplicate_asins": 0
+}

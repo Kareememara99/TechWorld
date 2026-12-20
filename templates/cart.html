@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart | TechWorld</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .cart-page {
+            max-width: 1100px;
+            margin: 50px auto;
+            padding: 0 20px;
+        }
+
+        .cart-page h1 {
+            margin-bottom: 30px;
+            color: var(--text);
+        }
+
+        .cart-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .cart-items, .cart-summary {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: var(--shadow);
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 20px;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .cart-item img {
+            width: 110px;
+            height: 110px;
+            object-fit: contain;
+            border-radius: 10px;
+            background: var(--background);
+        }
+
+        .item-info {
+            flex: 1;
+        }
+
+        .item-info h3 {
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .item-info p {
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        .item-price {
+            color: var(--primary);
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .quantity-form {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .quantity-form input {
+            width: 65px;
+            padding: 8px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .small-btn {
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            background: var(--primary);
+            color: white;
+        }
+
+        .remove-btn {
+            background: #dc3545;
+            margin-left: 8px;
+        }
+
+        .cart-summary h2 {
+            margin-bottom: 20px;
+            color: var(--text);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 15px 0;
+            color: var(--muted);
+        }
+
+        .summary-total {
+            border-top: 1px solid var(--border);
+            padding-top: 18px;
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--text);
+        }
+
+        .continue-btn {
+            display: block;
+            text-align: center;
+            text-decoration: none;
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 8px;
+            background: var(--primary);
+            color: white;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 60px 20px;
+            background: var(--white);
+            border-radius: var(--radius);
+        }
+
+        .empty-cart h2 { margin-bottom: 15px; }
+        .cart-secondary-link{display:block;text-align:center;margin-top:13px;color:var(--primary);font-weight:700;text-decoration:none}
+        .cart-back{display:inline-flex;align-items:center;gap:7px;margin:0 0 18px;padding:9px 14px;border:1px solid var(--border);border-radius:9px;color:var(--text);text-decoration:none;font-weight:750;background:var(--white);transition:background .18s,color .18s,border-color .18s}
+        .cart-back:hover{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+        @media (max-width: 750px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-item {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="logo">
+        <a href="/" style="text-decoration:none; color:inherit;">
+            TechWorld
+        </a>
+    </div>
+
+    <div class="nav-actions">
+        <button type="button" id="themeToggle" class="nav-button">Dark Mode</button>
+        <a href="{{ url_for('products_page') }}" class="btn">Continue Shopping</a>
+    </div>
+</header>
+
+<main class="cart-page"><a class="cart-back" href="{{ url_for('products_page') }}">← Back</a>
+
+    <h1>Shopping Cart</h1>
+
+    {% if cart_items %}
+
+    <div class="cart-layout">
+
+        <section class="cart-items">
+
+            {% for item in cart_items %}
+
+            <div class="cart-item">
+
+                {% if item.image %}
+                    <img src="{{ item.image }}" alt="{{ item.name }}">
+                {% else %}
+                    <img src="https://placehold.co/110x110?text=TechWorld" alt="Product">
+                {% endif %}
+
+                <div class="item-info">
+
+                    <h3>{{ item.name }}</h3>
+
+                    {% if item.color %}
+                        <p>Color: {{ item.color }}</p>
+                    {% endif %}
+
+                    {% if item.storage %}
+                        <p>Storage: {{ item.storage }}</p>
+                    {% endif %}
+
+                    <p class="item-price">
+                        {{ "{:,.2f}".format(item.price) }} EGP
+                    </p>
+
+                    <form action="{{ url_for('update_cart') }}"
+                          method="POST"
+                          class="quantity-form">
+
+                        <input type="hidden" name="item_key"
+                               value="{{ item.key }}">
+
+                        <input type="number"
+                               name="quantity"
+                               value="{{ item.quantity }}"
+                               min="1"
+                               required>
+
+                        <button type="submit" class="small-btn">
+                            Update
+                        </button>
+                    </form>
+
+                    <form action="{{ url_for('remove_from_cart') }}"
+                          method="POST"
+                          style="display:inline;">
+
+                        <input type="hidden" name="item_key"
+                               value="{{ item.key }}">
+
+                        <button type="submit"
+                                class="small-btn remove-btn">
+                            Remove
+                        </button>
+                    </form>
+
+                </div>
+            </div>
+
+            {% endfor %}
+
+        </section>
+
+        <aside class="cart-summary">
+
+            <h2>Order Summary</h2>
+
+            <div class="summary-row">
+                <span>Items</span>
+                <span>{{ cart_items|sum(attribute='quantity') }}</span>
+            </div>
+
+            <div class="summary-row summary-total">
+                <span>Total</span>
+                <span>{{ "{:,.2f}".format(total) }} EGP</span>
+            </div>
+
+            <a href="{{ url_for('checkout') }}" class="continue-btn">Proceed to Checkout</a>
+            <a href="{{ url_for('products_page') }}" class="cart-secondary-link">Continue Shopping</a>
+
+        </aside>
+
+    </div>
+
+    {% else %}
+
+    <div class="empty-cart">
+        <h2>Your Cart is Empty</h2>
+        <p>Looks like you haven't added anything to your cart yet.</p>
+
+        <a href="{{ url_for('products_page') }}" class="continue-btn">Start Shopping</a>
+    </div>
+
+    {% endif %}
+
+</main>
+
+    {% include "_footer.html" %}
+    <script src="{{ url_for('static', filename='js/language.js') }}"></script><script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body>
+</html>

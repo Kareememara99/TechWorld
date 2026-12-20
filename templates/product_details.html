@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.ProductName if product else "Product Not Found" }} | TechWorld</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .details-page{max-width:1200px;margin:32px auto;padding:0 20px}
+        .back-link-top{display:inline-flex;margin:0 0 18px}
+        .details-card{display:grid;grid-template-columns:1fr 1fr;gap:38px;background:var(--white);padding:30px;border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+        .product-image-container{background:linear-gradient(145deg,var(--image-panel,#f2f4f7),var(--white));border-radius:16px;min-height:460px;max-height:620px;display:flex;align-items:center;justify-content:center;padding:28px;overflow:hidden;border:1px solid var(--border)}
+        .product-image-container img{display:block;width:100%;height:100%;max-width:100%;max-height:520px;min-height:300px;object-fit:contain;object-position:center;mix-blend-mode:multiply;filter:drop-shadow(0 14px 22px rgba(16,24,40,.12))}
+        .details-info h1{margin:10px 0 12px;color:var(--text)}.detail-muted{color:var(--muted);margin:8px 0}
+        .detail-price{font-size:30px;font-weight:800;color:var(--primary);margin:22px 0}
+        .variant-box{padding:18px 0;border-top:1px solid var(--border);margin-top:18px}
+        .option-group{margin:18px 0}.option-title{font-weight:700;margin-bottom:10px;display:block;color:var(--text)}
+        .color-options,.variant-options{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+        .color-swatch{width:38px;height:38px;border-radius:50%;border:3px solid var(--border);cursor:pointer;position:relative;box-shadow:inset 0 0 0 1px #00000012}
+        .color-swatch.active{outline:2px solid var(--primary);outline-offset:3px;border-color:white}
+        .color-swatch[aria-label="White"]{border:1px solid #aeb4bf}.color-name{font-size:13px;color:var(--muted);margin-top:9px}
+        .variant-choice{border:1px solid var(--border);background:var(--white);color:var(--text);padding:11px 15px;border-radius:9px;cursor:pointer;font-weight:650;transition:.15s}
+        .variant-choice.active{border-color:var(--primary);background:var(--primary);color:white}
+        .variant-choice:disabled{opacity:.42;cursor:not-allowed;text-decoration:line-through}
+        .selected-variant-meta{font-size:14px;color:var(--muted);margin:15px 0}
+        .stock{font-weight:750}.stock-out{color:#d92d20}.stock-low{color:#b54708}.stock-in{color:#067647}
+        .add-form{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-top:20px}.add-form input{width:75px;padding:11px;border:1px solid var(--border);border-radius:8px;background:var(--white);color:var(--text)}
+        .add-form button,.back-link{border:0;border-radius:8px;padding:11px 16px;background:var(--primary);color:white;text-decoration:none;font-weight:700;cursor:pointer}
+        .add-form button:disabled{background:#98a2b3;cursor:not-allowed}
+        .specifications-section{background:var(--white);padding:26px;margin-top:25px;border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+        .specifications-section h2{margin-bottom:15px}.spec-list{list-style:none;padding:0}.spec-list li{padding:10px 0;border-bottom:1px solid var(--border)}
+        .empty-message{text-align:center;padding:80px 20px}
+        .notify-form{margin-top:14px;padding:15px;border:1px solid var(--border);border-radius:12px;background:var(--background)}
+        .notify-form[hidden]{display:none}.notify-form label{display:block;font-weight:750;margin-bottom:9px;color:var(--text)}
+        .notify-row{display:flex;gap:8px;flex-wrap:wrap}.notify-row input{flex:1;min-width:190px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--white);color:var(--text)}
+        .notify-row button{padding:11px 17px;border:0;border-radius:8px;background:#0d9488;color:#fff;font-weight:750;cursor:pointer}
+        .notify-form small{display:block;color:var(--muted);margin-top:8px}
+        :root[data-theme="dark"] .product-image-container{--image-panel:#f8fafc;background:linear-gradient(145deg,#f8fafc,#e9eef5);border-color:#475467}
+        :root[data-theme="dark"] .product-image-container img{mix-blend-mode:multiply;filter:drop-shadow(0 14px 22px rgba(0,0,0,.18))}
+        :root[data-theme="dark"] .notify-form{background:#182230;border-color:#475467}
+        @media(max-width:760px){.details-card{grid-template-columns:1fr;padding:18px}.product-image-container{min-height:300px;max-height:430px;padding:18px}.product-image-container img{min-height:250px;max-height:390px}.detail-price{font-size:25px}}
+    </style>
+</head>
+<body>
+<header class="navbar">
+    {% if current_user %}<a href="{{ url_for('account_profile') }}" class="account-shortcut">My Account</a>{% endif %}
+    <a href="{{ url_for('index') }}" class="logo">Tech<span>World</span></a>
+    <div class="nav-actions">
+        <button type="button" id="themeToggle" class="nav-button">Dark Mode</button>
+        <a href="{{ url_for('index') }}" class="nav-button">Home</a>
+        <a href="{{ url_for('cart') }}" class="nav-button">Cart</a>
+        {% if current_user %}<a href="{{ url_for('logout') }}" class="nav-button">Logout</a>{% else %}<a href="{{ url_for('login') }}" class="nav-button">Login</a>{% endif %}
+    </div>
+</header>
+<main class="details-page">
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}<p class="flash-message {{ category }}">{{ message }}</p>{% endfor %}
+{% endwith %}
+{% if product %}
+    <a class="back-link back-link-top" href="{{ back_url|default(url_for('products_page'))|e }}">← Back to Products</a>
+    <p class="detail-muted"><a href="{{ url_for('index') }}">Home</a> / {{ product.CategoryName or 'Products' }} / Product Details</p>
+    <section class="details-card">
+        <div class="product-image-container">
+            {% if product.ImageURL %}<img id="selectedProductImage" src="{{ product.ImageURL }}" alt="{{ product.ProductName }}" onerror="this.style.display='none'">{% else %}<span style="font-size:90px">📦</span>{% endif %}
+        </div>
+        <div class="details-info">
+            <p class="product-category">{{ product.CategoryName or 'Electronics' }}</p>
+            <h1>{{ product.ProductName }}</h1>
+            <p class="detail-muted">Brand: <strong>{{ product.BrandName or 'Brand not specified' }}</strong></p>
+            <p class="detail-price" id="selectedPrice">{% if product.Price is not none %}{{ '{:,.2f}'.format(product.Price) }} EGP{% else %}Price unavailable{% endif %}</p>
+            <p class="detail-muted">Selected option stock: <span id="selectedStock" class="stock">Choose an option</span></p>
+            {% if product.Description %}<div class="detail-muted"><strong>Description</strong><p>{{ product.Description }}</p></div>{% endif %}
+            <div class="variant-box">
+                <h3>Choose your option</h3>
+                {% if variants %}
+                <div class="option-group">
+                    <span class="option-title">Color</span>
+                    <div class="color-options" id="colorOptions"></div>
+                    <div class="color-name" id="selectedColorName"></div>
+                </div>
+                <div class="option-group">
+                    <span class="option-title">RAM / Storage / Size</span>
+                    <div class="variant-options" id="variantOptions"></div>
+                </div>
+                <div class="selected-variant-meta" id="selectedVariantMeta"></div>
+                <form class="add-form" action="{{ url_for('add_to_cart') }}" method="POST">
+                    <input type="hidden" name="variant_id" id="selectedVariantId" value="{{ variants[0].VariantID }}">
+                    <label class="quantity-label" for="quantityInput">Quantity</label>
+                    <input id="quantityInput" type="number" name="quantity" value="1" min="1" max="{{ variants[0].StockQuantity }}" required>
+                    <button id="addToCartButton" type="submit">Add to Cart</button>
+                </form>
+                <form id="restockNotifyForm" class="notify-form" action="{{ url_for('notify_when_available') }}" method="POST" hidden>
+                    <input type="hidden" name="variant_id" id="notifyVariantId" value="{{ variants[0].VariantID }}">
+                    <label for="notifyEmail">Notify when available</label>
+                    <div class="notify-row"><input id="notifyEmail" type="email" name="email" maxlength="254" placeholder="Enter your email address" autocomplete="email" required><button type="submit">Notify Me</button></div>
+                    <small>We'll email you when the admin adds stock for this exact option.</small>
+                </form>
+                {% else %}<p class="detail-muted">No product options are currently available.</p>{% endif %}
+            </div>
+        </div>
+    </section>
+    <section class="specifications-section">
+        <h2>Product Specifications</h2>
+        {% if specifications %}<ul class="spec-list">{% for spec in specifications %}<li><strong>{{ spec.name }}:</strong> {{ spec.value or 'Not specified' }}</li>{% endfor %}</ul>{% else %}<p class="detail-muted">No additional specifications available.</p>{% endif %}
+    </section>
+{% else %}
+    <div class="empty-message"><h1>Product Not Found</h1><p>This product is not available in our catalog.</p><a class="back-link" href="{{ url_for('products_page') }}">Back to Products</a></div>
+{% endif %}
+</main>
+{% if variants %}
+<script>
+(() => {
+    const variants = {{ variants|tojson }};
+    const colors = document.getElementById('colorOptions');
+    const choices = document.getElementById('variantOptions');
+    const colorName = document.getElementById('selectedColorName');
+    const price = document.getElementById('selectedPrice');
+    const stock = document.getElementById('selectedStock');
+    const variantId = document.getElementById('selectedVariantId');
+    const image = document.getElementById('selectedProductImage');
+    const qty = document.getElementById('quantityInput');
+    const add = document.getElementById('addToCartButton');
+    const notifyForm = document.getElementById('restockNotifyForm');
+    const notifyVariantId = document.getElementById('notifyVariantId');
+    const meta = document.getElementById('selectedVariantMeta');
+    const money = value => new Intl.NumberFormat('en-EG', {style:'currency',currency:'EGP',maximumFractionDigits:2}).format(Number(value));
+    const colorHex = {'black':'#171717','white':'#f7f7f7','blue':'#2866c7','navy':'#182d55','silver':'#c4c9d1','gray':'#858b95','grey':'#858b95','green':'#39835b','orange':'#ed8b27','purple':'#7954a8','pink':'#e8a5bb','gold':'#c6a24a','red':'#c83b3b','brown':'#80533b','beige':'#d7c5a4','titanium':'#777b80','natural':'#b5a58e','cream':'#f1e6d0'};
+    const normalize = s => (s || 'Standard').trim();
+    const unique = values => [...new Set(values.map(normalize))];
+    let activeColor = unique(variants.map(v=>v.Color))[0];
+    let activeVariant = variants[0];
+    function setVariant(v) {
+        activeVariant = v;
+        variantId.value = v.VariantID;
+        if (notifyVariantId) notifyVariantId.value = v.VariantID;
+        price.textContent = v.Price != null ? money(v.Price) : 'Price unavailable';
+        const count = Number(v.StockQuantity || 0);
+        stock.textContent = `${v.StockStatus} (${count})`;
+        stock.className = 'stock ' + (count === 0 ? 'stock-out' : count <= 3 ? 'stock-low' : 'stock-in');
+        if (v.ImageURL && image) { image.src = v.ImageURL; image.style.display = ''; }
+        else if (image) { image.style.display = 'none'; }
+        const parts = [];
+        if (v.Color) parts.push('Color: ' + v.Color);
+        if (v.RAM) parts.push('RAM: ' + v.RAM);
+        if (v.Storage) parts.push('Storage: ' + v.Storage);
+        if (v.Size) parts.push('Option: ' + v.Size);
+        meta.textContent = parts.join(' · ');
+        qty.max = count;
+        qty.value = count > 0 ? Math.min(Math.max(Number(qty.value)||1,1),count) : 1;
+        add.disabled = count === 0 || v.Price == null;
+        if (notifyForm) notifyForm.hidden = count !== 0;
+        [...choices.querySelectorAll('button')].forEach(b=>b.classList.toggle('active',Number(b.dataset.variantId)===Number(v.VariantID)));
+    }
+    function renderChoices() {
+        choices.replaceChildren();
+        const available = variants.filter(v=>normalize(v.Color)===activeColor);
+        available.forEach(v=>{
+            const label = [v.RAM,v.Storage,v.Size].filter(Boolean).join(' / ') || 'Standard';
+            const button = document.createElement('button');
+            button.type='button'; button.className='variant-choice'; button.textContent=label;
+            button.dataset.variantId=v.VariantID;
+            button.addEventListener('click',()=>setVariant(v));
+            choices.appendChild(button);
+        });
+        const preferred = available.find(v=>Number(v.VariantID)===Number(activeVariant.VariantID)) || available[0];
+        if (preferred) setVariant(preferred);
+    }
+    unique(variants.map(v=>v.Color)).forEach(c=>{
+        const button=document.createElement('button');
+        button.type='button'; button.className='color-swatch'; button.title=c; button.setAttribute('aria-label',c);
+        const key=c.toLowerCase();
+        button.style.background=colorHex[key] || (key.includes('blue')?'#2866c7':key.includes('black')?'#171717':'#a0a0a0');
+        button.addEventListener('click',()=>{
+            activeColor=c; colorName.textContent=c;
+            [...colors.querySelectorAll('button')].forEach(b=>b.classList.toggle('active',b.title===c));
+            renderChoices();
+        });
+        colors.appendChild(button);
+    });
+    const firstColorButton=colors.querySelector('button');
+    if(firstColorButton){firstColorButton.click();}
+})();
+</script>
+{% endif %}
+<script src="{{ url_for('static', filename='js/language.js') }}"></script><script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    {% include "_footer.html" %}
+</body>
+</html>

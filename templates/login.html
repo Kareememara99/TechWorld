@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | TechWorld</title><link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .auth-shell{min-height:82vh;display:grid;place-items:center;padding:45px 18px;background:radial-gradient(circle at 15% 15%,rgba(37,99,235,.12),transparent 34%),var(--background)}
+    .auth-card{width:min(100%,470px);background:var(--white);border:1px solid var(--border);border-radius:22px;padding:34px;box-shadow:var(--shadow)}
+    .auth-brand{font-size:28px;font-weight:900;color:var(--text);text-decoration:none}.auth-brand span{color:var(--primary)}
+    .auth-card h1{margin:22px 0 7px;color:var(--text);font-size:30px}.auth-subtitle{color:var(--muted);margin-bottom:25px}
+    .auth-form label{display:block;color:var(--text);font-weight:700;margin:15px 0 7px}.auth-form input{width:100%;padding:13px 14px;border:1px solid var(--border);border-radius:10px;background:var(--background);color:var(--text);font:inherit}
+    .auth-submit{width:100%;margin-top:22px;padding:14px;border:0;border-radius:10px;background:var(--primary);color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+    .auth-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:20px}.auth-links a{color:var(--primary);font-weight:700;text-decoration:none}
+    .auth-note{margin-top:20px;padding:13px;border-radius:10px;background:var(--background);color:var(--muted);font-size:13px}
+    .auth-flash{max-width:470px;margin:18px auto 0;padding:0 18px}
+    @media(max-width:520px){.auth-card{padding:24px}}
+  </style>
+</head>
+<body>
+<header class="navbar"><a href="{{ url_for('index') }}" class="logo">Tech<span>World</span></a><div class="nav-actions"><button type="button" id="themeToggle" class="nav-button">Dark Mode</button><a href="{{ url_for('products_page') }}" class="nav-button">Store</a><a href="{{ url_for('cart') }}" class="nav-button">Cart</a></div></header>
+{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="auth-flash">{% for category,message in messages %}<p class="flash-message {{ category }}">{{ message }}</p>{% endfor %}</div>{% endif %}{% endwith %}
+<main class="auth-shell"><section class="auth-card">
+  <a href="{{ url_for('index') }}" class="auth-brand">Tech<span>World</span></a>
+  <h1>Welcome back</h1><p class="auth-subtitle">Use your email and password. Admin accounts open the Admin Dashboard automatically.</p>
+  <form class="auth-form" method="POST" action="{{ url_for('login') }}">
+    <input type="hidden" name="next" value="{{ next_url }}">
+    <label for="email">Email address</label><input id="email" type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+    <label for="password">Password</label><input id="password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required><div style="text-align:right;margin-top:9px"><a href="{{ url_for('forgot_password') }}" style="color:var(--primary);font-weight:700;text-decoration:none">Forgot your password?</a></div>
+    <button class="auth-submit" type="submit">Sign In</button>
+  </form>
+  <div class="auth-links"><a href="{{ url_for('register', next=next_url) if next_url else url_for('register') }}">Create a customer account</a><a href="{{ url_for('index') }}">Back to store</a></div>
+</section></main>
+<script src="{{ url_for('static', filename='js/language.js') }}"></script><script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+</body></html>

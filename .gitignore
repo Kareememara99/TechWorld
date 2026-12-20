@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Editors / operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Local exports / backups
+*.bak
+*.trn
+*.mdf
+*.ldf
+
+# Test and coverage output
+.coverage
+htmlcov/
