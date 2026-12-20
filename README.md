@@ -1,6 +1,17 @@
 # TechWorld | E-Commerce Web Application
 
-\<p align="center">   \<strong>A Full-Featured Electronics E-Commerce Platform\</strong>   \<br />   Built with Python, Flask, and Microsoft SQL Server. \</p>
+<p align="center">
+  <strong>A Full-Featured Electronics E-Commerce Platform</strong>
+  <br>
+  Built with Python, Flask, and Microsoft SQL Server.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white" alt="Flask">
+  <img src="https://img.shields.io/badge/SQL%20Server-Microsoft-CC2927?logo=microsoftsqlserver&logoColor=white" alt="SQL Server">
+  <img src="https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS%20%7C%20JavaScript-E34F26" alt="Frontend">
+</p>
 
 ---
 
