@@ -341,8 +341,10 @@ Potential improvements include:
 - Deployment to a production hosting environment.
 
 
-\<p align="center">
-&#x20; \<strong>TechWorld — Your Destination for Electronics.\</strong>
-&#x20; \<br />
-&#x20; Built with teamwork, learning, and technology.
-\</p>
+<p align="center">
+  <strong>
+    <span style="font-size: 22px;">TechWorld — Your Destination for Electronics.</span>
+  </strong>
+  <br>
+  Built with teamwork, learning, and technology.
+</p>
