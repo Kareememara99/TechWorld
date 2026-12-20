@@ -1,7 +1,9 @@
 # TechWorld | E-Commerce Web Application
 
 <p align="center">
-  <h2>A Full-Featured Electronics E-Commerce Platform</h2>
+  <strong>
+    <span style="font-size: 22px;">A Full-Featured Electronics E-Commerce Platform</span>
+  </strong>
   <br>
   Built with Python, Flask, and Microsoft SQL Server.
 </p>
