@@ -148,12 +148,6 @@ The `database/` directory contains the SQL resources:
 - **Setup:** Optional database configuration scripts.
 - **ERD:** Entity Relationship Diagram.
 
-Main schema file:
-
-`database/ddl/TechWorldDB_schema.sql`
-
-> **Note:** The initial DDL script should be used when creating a fresh database. Migration scripts are intended for specific database states and should be reviewed before execution. Always back up an existing database before applying migrations.
-
 ---
 
 ## 📁 Repository Structure
