@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>
-    <span style="font-size: 22px;">A Full-Featured Electronics E-Commerce Platform</span>
+    <span style="font-size: 28px;">A Full-Featured Electronics E-Commerce Platform</span>
   </strong>
   <br>
   Built with Python, Flask, and Microsoft SQL Server.
